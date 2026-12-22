@@ -10,8 +10,9 @@ In this repository, we provide everything you need to do so yourself. You downlo
 
 We use [uv](https://docs.astral.sh/uv/) for the environment. All versions are pinned in `uv.lock`.
 
+After cloning this repository, install the environment from its folder:
+
 ```bash
-git clone https://github.com/Maximeswd/not-the-limit.git
 cd not-the-limit
 uv sync
 ```
