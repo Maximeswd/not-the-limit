@@ -1,0 +1,69 @@
+[project]
+name = "notlimit"
+version = "0.1.0"
+description = "Finetune a single-vector embedding model that keeps exact matching on LIMIT and semantic search on BEIR"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.13"
+# Pinned to the environment the numbers of the paper were produced with; uv.lock pins the full tree.
+dependencies = [
+    "torch==2.11.0",
+    "transformers==5.3.0",
+    "peft==0.19.1",
+    "tokenizers==0.22.2",
+    "safetensors==0.8.0",
+    "huggingface-hub==1.19.0",
+    "sentencepiece==0.2.1",
+    "numpy==2.4.6",
+    "scipy==1.17.1",
+    "networkx==3.6.1",
+    "pyarrow==24.0.0",
+    "pytrec-eval-terrier==0.5.10",
+]
+
+[project.scripts]
+notlimit = "notlimit.cli:main"
+
+[dependency-groups]
+dev = ["ruff==0.12.2", "mypy>=1.13", "pytest>=8", "hypothesis>=6", "pre-commit>=4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notlimit"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["data", "runs"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",       # docstrings: every module and public function has one, their form is not enforced
+    "COM812",  # conflicts with the formatter
+    "T201",    # print is the logging of the command line
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "INP001", "PLR2004"]   # asserts are the point of a test; tests are not a package; expected values are numbers
+
+[tool.ruff.lint.pylint]
+max-args = 8
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+# Libraries without type information: their objects are untyped at the boundary and typed again where we use them.
+module = ["transformers.*", "peft.*", "pytrec_eval.*", "networkx.*", "scipy.*", "pyarrow.*", "huggingface_hub.*", "safetensors.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the downloaded LIMIT corpus (run `notlimit download` first)"]
